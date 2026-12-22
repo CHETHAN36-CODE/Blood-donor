@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b42336" />
+  <title>LifeDrop — Give blood. Give hope.</title>
+  <style>
+    :root {
+      --red: #b42336; --red-dark: #8f1d2b; --red-light: #fff0f1;
+      --ink: #1d252c; --muted: #68737d; --line: #e9e7e5;
+      --paper: #fff; --cream: #fbf8f5; --green: #237a56;
+      --shadow: 0 16px 45px rgba(48, 30, 30, .09); --radius: 20px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.55; }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .container { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    .topbar { background: var(--red-dark); color: white; text-align: center; padding: 9px 16px; font-size: .84rem; }
+    header { position: sticky; z-index: 10; top: 0; background: rgba(255,255,255,.94); border-bottom: 1px solid rgba(233,231,229,.85); backdrop-filter: blur(12px); }
+    .nav { display: flex; align-items: center; justify-content: space-between; min-height: 76px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.28rem; font-weight: 800; letter-spacing: -.05em; }
+    .brand-mark { display: grid; place-items: center; width: 38px; height: 38px; color: white; background: var(--red); border-radius: 13px; }
+    .brand-mark svg { width: 21px; height: 21px; }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: #46515b; font-size: .92rem; font-weight: 600; }
+    .nav-links a:hover { color: var(--red); }
+    .nav-actions { display: flex; gap: 10px; align-items: center; }
+    .menu-toggle { display: none; border: 0; background: transparent; font-size: 1.5rem; cursor: pointer; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 19px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-weight: 700; transition: .2s ease; }
+    .btn-primary { background: var(--red); color: white; box-shadow: 0 8px 18px rgba(180,35,54,.17); }
+    .btn-primary:hover { background: var(--red-dark); transform: translateY(-1px); }
+    .btn-outline { border-color: #ded9d7; background: white; color: var(--ink); }
+    .btn-outline:hover { border-color: var(--red); color: var(--red); }
+    .btn-small { min-height: 39px; padding: 0 14px; border-radius: 10px; font-size: .88rem; }
+    .hero { position: relative; overflow: hidden; padding: 76px 0 68px; background: radial-gradient(ellipse at 80% 40%, #ffe6e7 0, transparent 37%), var(--cream); }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 52px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 100px; color: var(--red); background: var(--red-light); font-weight: 750; font-size: .8rem; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+    h1 { margin: 19px 0 18px; max-width: 600px; font-size: clamp(2.7rem, 5.7vw, 4.6rem); line-height: 1.02; letter-spacing: -.065em; }
+    h1 span { color: var(--red); }
+    .hero-copy { max-width: 510px; color: var(--muted); font-size: 1.08rem; }
+    .hero-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .trust-line { display: flex; align-items: center; gap: 10px; margin-top: 28px; color: var(--muted); font-size: .85rem; }
+    .avatar-stack { display: flex; padding-left: 6px; }
+    .avatar-stack span { display: grid; place-items: center; width: 29px; height: 29px; margin-left: -6px; border: 2px solid var(--cream); border-radius: 50%; background: #f2d2ca; font-size: .72rem; }
+    .avatar-stack span:nth-child(2) { background: #e6d4ba; } .avatar-stack span:nth-child(3) { background: #d4dce8; }
+    .hero-art { position: relative; min-height: 365px; display: grid; place-items: center; }
+    .art-circle { display: grid; place-items: center; width: min(330px, 80vw); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(145deg, #f7c7cb, #ffe8e6); box-shadow: inset -12px -18px 45px rgba(180,35,54,.08); }
+    .drop { display: grid; place-items: center; width: 180px; height: 220px; color: white; background: linear-gradient(155deg, #d84859, #a51e31); border-radius: 56% 44% 55% 45% / 66% 65% 35% 34%; transform: rotate(2deg); box-shadow: 0 25px 50px rgba(142,25,42,.25); }
+    .drop svg { width: 74px; height: 74px; }
+    .floating-card { position: absolute; display: flex; align-items: center; gap: 11px; padding: 13px 16px; border: 1px solid rgba(255,255,255,.8); border-radius: 15px; background: rgba(255,255,255,.93); box-shadow: var(--shadow); font-size: .85rem; }
+    .floating-card strong { display: block; font-size: 1rem; }
+    .floating-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; color: var(--red); background: var(--red-light); font-size: 1.2rem; }
+    .float-one { top: 39px; right: 0; } .float-two { bottom: 32px; left: 0; }
+    .stats { padding: 28px 0; border-bottom: 1px solid var(--line); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3,1fr); }
+    .stat { text-align: center; padding: 9px; border-right: 1px solid var(--line); }
+    .stat:last-child { border: 0; }
+    .stat strong { display: block; color: var(--red); font-size: 1.65rem; letter-spacing: -.04em; }
+    .stat span { color: var(--muted); font-size: .88rem; }
+    section { padding: 82px 0; }
+    .section-heading { max-width: 650px; margin-bottom: 32px; }
+    .section-heading h2 { margin: 10px 0; font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; letter-spacing: -.05em; }
+    .section-heading p { margin: 0; color: var(--muted); }
+    .section-kicker { color: var(--red); font-size: .8rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .how-card { padding: 25px; border: 1px solid var(--line); border-radius: var(--radius); background: white; }
+    .how-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 21px; border-radius: 15px; color: var(--red); background: var(--red-light); font-size: 1.35rem; }
+    .how-card h3 { margin: 0 0 8px; font-size: 1.1rem; } .how-card p { margin: 0; color: var(--muted); font-size: .94rem; }
+    .directory { background: var(--cream); }
+    .directory-top { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+    .filter-box { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; width: min(540px, 100%); padding: 11px; border: 1px solid var(--line); border-radius: 15px; background: white; box-shadow: 0 8px 25px rgba(50,30,30,.04); }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label { color: #414b54; font-size: .84rem; font-weight: 700; }
+    .field input, .field select, .field textarea, .filter-box input, .filter-box select { width: 100%; min-height: 45px; padding: 10px 12px; border: 1px solid #e5e1df; border-radius: 10px; outline: none; background: white; color: var(--ink); }
+    .field textarea { min-height: 95px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(180,35,54,.1); }
+    .donor-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-top: 24px; }
+    .donor-card { padding: 20px; border: 1px solid var(--line); border-radius: 17px; background: white; }
+    .donor-head { display: flex; align-items: center; gap: 12px; }
+    .donor-avatar { display: grid; place-items: center; width: 45px; height: 45px; border-radius: 14px; background: #f5e3df; color: var(--red-dark); font-weight: 800; }
+    .donor-name { margin: 0; font-size: 1rem; } .donor-location { color: var(--muted); font-size: .84rem; }
+    .blood-badge { margin-left: auto; padding: 7px 10px; border-radius: 10px; color: var(--red); background: var(--red-light); font-weight: 800; }
+    .donor-meta { display: flex; justify-content: space-between; margin: 17px 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .83rem; }
+    .donor-card .btn { width: 100%; } .demo-note { margin-top: 14px; color: var(--muted); font-size: .8rem; }
+    .forms-section { background: white; }
+    .forms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    .form-card { padding: 27px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 30px rgba(50,30,30,.04); }
+    .form-card h3 { margin: 0 0 5px; font-size: 1.35rem; letter-spacing: -.03em; }
+    .form-card > p { margin: 0 0 22px; color: var(--muted); font-size: .92rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .form-card .field { margin-bottom: 14px; }
+    .notice { margin-top: 15px; padding: 11px 13px; border-radius: 10px; background: var(--cream); color: var(--muted); font-size: .8rem; }
+    .cta { padding: 65px 0; background: var(--red); color: white; }
+    .cta-inner { display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+    .cta h2 { margin: 0 0 8px; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -.045em; }
+    .cta p { margin: 0; color: rgba(255,255,255,.8); } .cta .btn { background: white; color: var(--red-dark); white-space: nowrap; }
+    footer { padding: 28px 0; color: var(--muted); font-size: .85rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
+    .toast { position: fixed; z-index: 20; right: 20px; bottom: 20px; max-width: min(380px, calc(100% - 40px)); padding: 14px 18px; border-radius: 13px; color: white; background: #202a31; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); pointer-events: none; transition: .25s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .empty { grid-column: 1/-1; padding: 25px; border: 1px dashed #d8ceca; border-radius: 15px; text-align: center; color: var(--muted); }
+    @media (max-width: 800px) {
+      .nav-links { display: none; position: absolute; top: 75px; left: 0; right: 0; padding: 18px 22px; background: white; border-bottom: 1px solid var(--line); }
+      .nav-links.open { display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+      .menu-toggle { display: block; } .nav-actions .btn { display: none; }
+      .hero-grid { grid-template-columns: 1fr; gap: 5px; } .hero { padding-top: 52px; } .hero-art { min-height: 320px; }
+      .directory-top { align-items: start; flex-direction: column; } .filter-box { width: 100%; } .donor-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 560px) {
+      .container { width: min(100% - 28px, 1120px); } section { padding: 62px 0; }
+      .hero { padding: 43px 0 42px; } .hero-art { min-height: 280px; } .art-circle { width: 250px; }
+      .drop { width: 135px; height: 170px; } .float-one { right: -2px; top: 15px; } .float-two { bottom: 5px; left: -2px; }
+      .stats-grid { grid-template-columns: 1fr; } .stat { border: 0; border-bottom: 1px solid var(--line); } .stat:last-child { border: 0; }
+      .how-grid, .forms-grid, .donor-grid { grid-template-columns: 1fr; }
+      .filter-box { grid-template-columns: 1fr 1fr; } .filter-box .btn { grid-column: 1/-1; }
+      .form-row { grid-template-columns: 1fr; gap: 0; } .cta-inner, .footer-inner { align-items: flex-start; flex-direction: column; }
+      .cta .btn { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">Every donation can help save a life. Find out how you can help.</div>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#home" aria-label="LifeDrop home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8S5.8 10.1 5.8 14.5a6.2 6.2 0 1 0 12.4 0C18.2 10.1 12 2.8 12 2.8Z" fill="currentColor"/><path d="M9 15.1a3.1 3.1 0 0 0 3.1 3.1" stroke="#b42336" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        LifeDrop
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#how">How it works</a><a href="#donors">Find donors</a><a href="#register">Become a donor</a>
+      </nav>
+      <div class="nav-actions"><a class="btn btn-primary btn-small" href="#request">Request blood</a><button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">☰</button></div>
+    </div>
+  </header>
+  <main>
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> A little time. A lasting impact.</div>
+          <h1>Give blood.<br /><span>Give hope.</span></h1>
+          <p class="hero-copy">Connect with local blood donors and help make life-saving donations easier to find. One generous act can mean everything to someone.</p>
+          <div class="hero-buttons"><a class="btn btn-primary" href="#register">Become a donor <span aria-hidden="true">→</span></a><a class="btn btn-outline" href="#donors">Find a donor</a></div>
+          <div class="trust-line"><div class="avatar-stack" aria-hidden="true"><span>A</span><span>M</span><span>J</span></div><span>Built around community, care, and connection</span></div>
+        </div>
+        <div class="hero-art" aria-label="Illustration of a blood drop">
+          <div class="art-circle"><div class="drop"><svg viewBox="0 0 80 80" fill="none" aria-hidden="true"><path d="M40 7S20 31 20 46a20 20 0 1 0 40 0C60 31 40 7 40 7Z" stroke="white" stroke-width="4"/><path d="M31 48a9 9 0 0 0 9 9" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div></div>
+          <div class="floating-card float-one"><span class="floating-icon">♥</span><span><strong>Show up for others</strong>Be someone's reason to hope</span></div>
+          <div class="floating-card float-two"><span class="floating-icon">✚</span><span><strong>Every donor matters</strong>Start with one small step</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="stats"><div class="container stats-grid">
+      <div class="stat"><strong>1 donation</strong><span>can make a meaningful difference</span></div>
+      <div class="stat"><strong>Every day</strong><span>patients need blood transfusions</span></div>
+      <div class="stat"><strong>Be a donor</strong><span>and help your local community</span></div>
+    </div></div>
+    <section id="how"><div class="container">
+      <div class="section-heading"><div class="section-kicker">Simple steps, real impact</div><h2>Make helping someone easier.</h2><p>LifeDrop helps people take the first step toward connecting donors and people looking for blood.</p></div>
+      <div class="how-grid">
+        <article class="how-card"><div class="how-icon">♡</div><h3>Register as a donor</h3><p>Share your blood group and city so people nearby can find your profile.</p></article>
+        <article class="how-card"><div class="how-icon">⌕</div><h3>Find a match</h3><p>Search the demo directory by blood group and location to explore matching profiles.</p></article>
+        <article class="how-card"><div class="how-icon">✚</div><h3>Coordinate safely</h3><p>Confirm eligibility and donation arrangements with a licensed blood bank or healthcare professional.</p></article>
+      </div>
+    </div></section>
+    <section class="directory" id="donors"><div class="container">
+      <div class="directory-top">
+        <div class="section-heading" style="margin-bottom:0"><div class="section-kicker">Community directory</div><h2>Explore donor profiles.</h2><p>Search sample profiles by blood group and city.</p></div>
+        <div class="filter-box" role="search"><select id="bloodFilter" aria-label="Filter by blood group"><option value="">All blood groups</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><input id="cityFilter" type="search" placeholder="Search city" aria-label="Search by city" /><button class="btn btn-primary btn-small" id="searchButton" type="button">Search</button></div>
+      </div>
+      <div class="donor-grid" id="donorGrid" aria-live="polite"></div>
+      <p class="demo-note">Demo only: profiles are fictional examples. This directory does not verify donors or indicate real-time availability.</p>
+    </div></section>
+    <section class="forms-section" id="register"><div class="container">
+      <div class="section-heading"><div class="section-kicker">Take the next step</div><h2>Help your community connect.</h2><p>Register as a donor or submit a request. In this demo, form entries stay in this browser only.</p></div>
+      <div class="forms-grid">
+        <form class="form-card" id="donorForm">
+          <h3>Become a donor</h3><p>Add your profile to this browser's demo directory.</p>
+          <div class="form-row"><div class="field"><label for="donorName">Name</label><input id="donorName" name="name" required maxlength="60" placeholder="Your name" /></div><div class="field"><label for="donorBlood">Blood group</label><select id="donorBlood" name="blood" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div></div>
+          <div class="field"><label for="donorCity">City</label><input id="donorCity" name="city" required maxlength="60" placeholder="Your city" /></div>
+          <div class="field"><label for="donorPhone">Phone number (kept on this device)</label><input id="donorPhone" name="phone" type="tel" autocomplete="tel" required maxlength="25" placeholder="+91 00000 00000" /></div>
+          <button class="btn btn-primary" type="submit">Add my profile</button><div class="notice">Only share details in a real, secure service that explains how your information is protected.</div>
+        </form>
+        <form class="form-card" id="request">
+          <h3>Request blood</h3><p>Record a sample request in this browser. For urgent needs, contact a hospital or blood bank directly.</p>
+          <div class="form-row"><div class="field"><label for="requestBlood">Blood group needed</label><select id="requestBlood" name="blood" required><option value="">Select</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div><div class="field"><label for="requestUnits">Units needed</label><input id="requestUnits" name="units" type="number" min="1" max="20" required placeholder="1" /></div></div>
+          <div class="form-row"><div class="field"><label for="requestCity">City</label><input id="requestCity" name="city" required maxlength="60" placeholder="City" /></div><div class="field"><label for="requestContact">Contact name</label><input id="requestContact" name="contact" required maxlength="60" placeholder="Your name" /></div></div>
+          <div class="field"><label for="requestPhone">Contact phone</label><input id="requestPhone" name="phone" type="tel" required maxlength="25" placeholder="Phone number" /></div>
+          <button class="btn btn-primary" type="submit">Submit request</button><div class="notice">This demo does not send alerts or connect you with donors. Do not rely on it for medical emergencies.</div>
+        </form>
+      </div>
+    </div></section>
+    <section class="cta"><div class="container cta-inner"><div><h2>Your kindness could mean another tomorrow.</h2><p>Explore how to become a donor in your community.</p></div><a class="btn" href="#register">Register as a donor <span aria-hidden="true">→</span></a></div></section>
+  </main>
+  <footer><div class="container footer-inner"><a class="brand" href="#home"><span class="brand-mark" aria-hidden="true">♥</span>LifeDrop</a><span>Demo website · Always follow guidance from licensed healthcare professionals.</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    const sampleDonors = [
+      { name: "Alex Morgan", blood: "O+", city: "Austin", availability: "Profile example" },
+      { name: "Sam Rivera", blood: "A-", city: "Portland", availability: "Profile example" },
+      { name: "Jordan Lee", blood: "B+", city: "Chicago", availability: "Profile example" },
+      { name: "Taylor Kim", blood: "AB+", city: "Austin", availability: "Profile example" },
+      { name: "Casey Patel", blood: "O-", city: "Seattle", availability: "Profile example" },
+      { name: "Riley Chen", blood: "A+", city: "Denver", availability: "Profile example" }
+    ];
+    const donorGrid = document.getElementById("donorGrid");
+    const bloodFilter = document.getElementById("bloodFilter");
+    const cityFilter = document.getElementById("cityFilter");
+    const toast = document.getElementById("toast");
+    function getSavedDonors() {
+      try { return JSON.parse(localStorage.getItem("lifedrop-donors") || "[]"); }
+      catch { return []; }
+    }
+    function showToast(message) {
+      toast.textContent = message; toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+    function renderDonors() {
+      const donors = [...getSavedDonors(), ...sampleDonors];
+      const blood = bloodFilter.value;
+      const city = cityFilter.value.trim().toLowerCase();
+      const matches = donors.filter(donor => (!blood || donor.blood === blood) && (!city || donor.city.toLowerCase().includes(city)));
+      donorGrid.replaceChildren();
+      if (!matches.length) {
+        const empty = document.createElement("div"); empty.className = "empty";
+        empty.textContent = "No profiles match those filters. Try another blood group or city.";
+        donorGrid.append(empty); return;
+      }
+      matches.forEach(donor => {
+        const card = document.createElement("article"); card.className = "donor-card";
+        const head = document.createElement("div"); head.className = "donor-head";
+        const avatar = document.createElement("div"); avatar.className = "donor-avatar";
+        avatar.textContent = donor.name.split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
+        const details = document.createElement("div");
+        const name = document.createElement("h3"); name.className = "donor-name"; name.textContent = donor.name;
+        const location = document.createElement("div"); location.className = "donor-location"; location.textContent = donor.city;
+        details.append(name, location);
+        const badge = document.createElement("span"); badge.className = "blood-badge"; badge.textContent = donor.blood;
+        head.append(avatar, details, badge);
+        const meta = document.createElement("div"); meta.className = "donor-meta";
+        const label = document.createElement("span"); label.textContent = "Status";
+        const value = document.createElement("span"); value.textContent = donor.availability || "Demo profile";
+        meta.append(label, value);
+        const button = document.createElement("a"); button.className = "btn btn-outline btn-small";
+        button.href = "#request"; button.textContent = "Make a request";
+        button.addEventListener("click", () => {
+          document.getElementById("requestBlood").value = donor.blood;
+          document.getElementById("requestCity").value = donor.city;
+        });
+        card.append(head, meta, button); donorGrid.append(card);
+      });
+    }
+    document.getElementById("searchButton").addEventListener("click", renderDonors);
+    bloodFilter.addEventListener("change", renderDonors);
+    cityFilter.addEventListener("input", renderDonors);
+    document.getElementById("donorForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const donor = { name: String(form.get("name")).trim(), blood: String(form.get("blood")), city: String(form.get("city")).trim(), phone: String(form.get("phone")).trim(), availability: "Browser demo" };
+      try {
+        const donors = getSavedDonors(); donors.unshift(donor);
+        localStorage.setItem("lifedrop-donors", JSON.stringify(donors));
+      } catch { showToast("Could not save this profile. Check your browser storage settings."); return; }
+      event.currentTarget.reset(); renderDonors();
+      showToast("Your demo profile was added to this browser.");
+      document.getElementById("donors").scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("request").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const request = { blood: String(form.get("blood")), units: Number(form.get("units")), city: String(form.get("city")).trim(), contact: String(form.get("contact")).trim(), phone: String(form.get("phone")).trim(), createdAt: new Date().toISOString() };
+      try {
+        const requests = JSON.parse(localStorage.getItem("lifedrop-requests") || "[]");
+        requests.unshift(request); localStorage.setItem("lifedrop-requests", JSON.stringify(requests));
+      } catch { showToast("Could not save this request. Check your browser storage settings."); return; }
+      event.currentTarget.reset();
+      showToast("Demo request saved on this device only. It was not sent to donors.");
+    });
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+    navLinks.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+      navLinks.classList.remove("open"); menuToggle.setAttribute("aria-expanded", "false");
+    }));
+    renderDonors();
+  </script>
+</body>
+</html>
